@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHS Math Quiz Bowl & Olympiad Prep Portal</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-100: #f1f5f9;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --rose-600: #dc2626;
+            --amber-600: #d97706;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: var(--slate-800);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: var(--slate-900);
+            color: white;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; }
+        .navbar-sub { font-size: 0.9rem; color: #94a3b8; }
+        .container { max-width: 1000px; margin: 2.5rem auto; padding: 0 1.5rem; }
+
+        .welcome-panel {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--indigo-600);
+        }
+
+        .level-select-container {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .grid-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .field-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .field-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(0,0,0,0.08);
+            border-color: var(--indigo-600);
+        }
+
+        .field-title { font-size: 1.25rem; font-weight: 600; color: var(--slate-900); margin-bottom: 0.5rem; }
+        .field-desc { font-size: 0.9rem; color: #64748b; margin-bottom: 1.5rem; flex-grow: 1; }
+        .badge { font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; font-weight: 600; text-transform: uppercase; width: max-content; }
+        .badge-olympiad { background: #fee2e2; color: var(--rose-600); }
+        .badge-core { background: #e0e7ff; color: var(--indigo-600); }
+
+        /* Quiz Interface */
+        .quiz-wrapper { display: none; }
+        .quiz-header {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .difficulty-indicator { font-weight: 700; text-transform: uppercase; font-size: 0.9rem; padding: 0.4rem 1rem; border-radius: 0.5rem; }
+        .diff-easy { background-color: #dcfce7; color: var(--emerald-600); }
+        .diff-average { background-color: #fef3c7; color: var(--amber-600); }
+        .diff-hard { background-color: #fee2e2; color: var(--rose-600); }
+
+        .progress-bar-container { width: 100%; background: #e2e8f0; height: 8px; border-radius: 9999px; margin-bottom: 2rem; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--indigo-600); width: 0%; transition: width 0.3s ease; }
+        
+        .question-card { background: white; border-radius: 1rem; padding: 2.5rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .question-text { font-size: 1.35rem; font-weight: 600; color: var(--slate-900); margin-bottom: 1.5rem; }
+        
+        /* Graphics Figure Box */
+        .figure-box {
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .math-input { width: 100%; padding: 1rem 1.25rem; font-size: 1.15rem; border: 2px solid #cbd5e1; border-radius: 0.5rem; transition: border-color 0.15s ease; }
+        .math-input:focus { outline: none; border-color: var(--indigo-600); }
+        
+        .btn { padding: 0.75rem 1.75rem; font-size: 1rem; font-weight: 600; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.15s ease; }
+        .btn-primary { background: var(--indigo-600); color: white; }
+        .btn-primary:hover { background: var(--indigo-700); }
+        .btn-secondary { background: #e2e8f0; color: var(--slate-700); }
+        .btn-success { background: var(--emerald-600); color: white; }
+
+        .action-row { display: flex; justify-content: space-between; align-items: center; }
+        .solution-panel { display: none; margin-top: 2rem; padding: 1.75rem; border-radius: 0.5rem; }
+        .sol-correct { background-color: #dcfce7; border-left: 5px solid var(--emerald-500); }
+        .sol-incorrect { background-color: #fee2e2; border-left: 5px solid var(--rose-600); }
+
+        .report-wrapper { display: none; background: white; border-radius: 1rem; padding: 3rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .score-circle { width: 130px; height: 130px; border-radius: 50%; background: var(--slate-100); display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0 auto 1.5rem; border: 4px solid var(--indigo-600); }
+        .score-num { font-size: 2.5rem; font-weight: 800; color: var(--indigo-600); line-height: 1; }
+        .pdf-preview-title { border-bottom: 2px solid var(--slate-900); padding-bottom: 0.5rem; margin-top: 3rem; }
+        .pdf-q-item { border-bottom: 1px solid #e2e8f0; padding: 1.5rem 0; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 Senior High School Math Olympiad Portal</div>
+        <div class="navbar-sub">MathJax Integrated Framework</div>
+    </nav>
+
+    <div class="container">
+        <div id="dashboard-screen">
+            <div class="welcome-panel">
+                <h1>Master Olympiad & Quiz Bowl Domains</h1>
+                <p>Configure your target parameters below. Each testing category runs exactly <strong>5 high-caliber items</strong> with full LaTeX symbols. For expressions like fractions or exponents, simple mobile inputs (e.g., <code>3/4</code> or <code>e-1</code>) are fully accepted!</p>
+                
+                <label style="font-weight: 700; color: var(--slate-900);">Select Training Round Level:</label>
+                <div class="level-select-container">
+                    <button class="btn btn-secondary id-lvl-btn" id="btn-easy" onclick="setGlobalDifficulty('easy')">Easy Round</button>
+                    <button class="btn btn-primary id-lvl-btn" id="btn-average" onclick="setGlobalDifficulty('average')">Average Round</button>
+                    <button class="btn btn-secondary id-lvl-btn" id="btn-hard" onclick="setGlobalDifficulty('hard')">Hard / Olympiad Round</button>
+                </div>
+            </div>
+
+            <h2>Select Training Domain</h2>
+            <div class="grid-fields">
+                <div class="field-card" onclick="launchTraining('geometry')">
+                    <div class="field-title">Geometry</div>
+                    <div class="field-desc">Euclidean polygons, chord extensions, areas, similarity loops, and spatial triangles.</div>
+                    <span class="badge badge-core">Core Field</span>
+                </div>
+                <div class="field-card" onclick="launchTraining('stat_prob')">
+                    <div class="field-title">Statistics & Probability</div>
+                    <div class="field-desc">Combinatorics, counting principles, set distributions, and geometric probabilities.</div>
+                    <span class="badge badge-core">Core Field</span>
+                </div>
+                <div class="field-card" onclick="launchTraining('calculus')">
+                    <div class="field-title">Integral Calculus</div>
+                    <div class="field-desc">Definite integrations, areas under curves, volumes of solids, and fundamental theorems.</div>
+                    <span class="badge badge-core">Core Field</span>
+                </div>
+                <div class="field-card" onclick="launchTraining('algebra')">
+                    <div class="field-title">Algebra</div>
+                    <div class="field-desc">Polynomial configurations, rational boundaries, functional values, and roots.</div>
+                    <span class="badge badge-core">Core Field</span>
+                </div>
+                <div class="field-card" onclick="launchTraining('olympiad')">
+                    <div class="field-title">Olympiad Arena</div>
+                    <div class="field-desc">Premium proofs curated alongside standards from PMO, PhiMO, TIMO, and APMO.</div>
+                    <span class="badge badge-olympiad">Elite Level</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="quiz-wrapper">
+            <div class="quiz-header">
+                <div>
+                    <h2 id="active-title" style="margin:0; text-transform: uppercase;">Domain</h2>
+                    <span id="question-index-label">Question 1 of 5</span>
+                </div>
+                <div id="difficulty-badge" class="difficulty-indicator">Average</div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+
+            <div class="question-card">
+                <div id="question-text-box" class="question-text">Loading question data...</div>
+                
+                <div id="visual-figure-frame" class="figure-box" style="display: none;"></div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <input type="text" id="user-input-field" class="math-input" placeholder="Type final simplified numerical result here..." autocomplete="off">
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-secondary" onclick="abortToDashboard()">Exit to Dashboard</button>
+                    <button id="action-quiz-btn" class="btn btn-primary" onclick="processStep()">Submit Answer</button>
+                </div>
+
+                <div id="live-solution-panel" class="solution-panel">
+                    <div id="live-sol-title" style="font-weight:700; font-size:1.1rem; margin-bottom:0.5rem;">Feedback</div>
+                    <div id="live-sol-body">Solution logic details...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="report-screen" class="report-wrapper">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div class="score-circle">
+                    <div id="report-score-num" class="score-num">0</div>
+                    <div style="font-size:0.9rem; color:#64748b;">out of 5</div>
+                </div>
+                <h2>Evaluation Finished!</h2>
+                <div style="margin-top: 1.5rem; display:flex; gap:1rem; justify-content:center;">
+                    <button class="btn btn-success" onclick="generateOfficialPDF()">📥 Download Official Performance PDF</button>
+                    <button class="btn btn-secondary" onclick="abortToDashboard()">Return to Dashboard</button>
+                </div>
+            </div>
+
+            <div id="pdf-report-content">
+                <h3 class="pdf-preview-title">Detailed Diagnostic Breakdown & Verified Solutions</h3>
+                <div id="pdf-questions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDifficulty = 'average'; 
+        let activeDomain = 'geometry';
+        let currentIndex = 0;
+        let scoreCounter = 0;
+        let userReportLog = [];
+
+        // Dynamic Scalable SVG Diagram Definitions
+        const Graphics = {
+            triangle68: `<svg width="160" height="120" viewBox="0 0 160 120"><polygon points="20,10 20,100 140,100" fill="none" stroke="#0f172a" stroke-width="2.5"/><rect x="20" y="92" width="8" height="8" fill="none" stroke="#0f172a" stroke-width="1.5"/><text x="8" y="60" font-size="12">6</text><text x="75" y="115" font-size="12">8</text><text x="85" y="50" font-size="12">c</text></svg>`,
+            circleChord5: `<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="55" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="25" y1="105" x2="115" y2="105" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="70" x2="70" y2="105" stroke="red" stroke-width="1.5"/><circle cx="70" cy="70" r="2.5" fill="black"/><text x="75" y="92" fill="red" font-size="11">5</text></svg>`,
+            integralSimple: `<svg width="180" height="110" viewBox="0 0 180 110"><line x1="10" y1="90" x2="170" y2="90" stroke="black" stroke-width="2"/><line x1="20" y1="10" x2="20" y2="100" stroke="black" stroke-width="2"/><path d="M 20,90 Q 80,20 150,20" fill="none" stroke="#4f46e5" stroke-width="2.5"/><path d="M 40,90 Q 80,20 130,28 L 130,90 Z" fill="rgba(79, 70, 229, 0.2)"/><text x="40" y="102" font-size="10">x=1</text><text x="125" y="102" font-size="10">x=3</text></svg>`,
+            vennSimple: `<svg width="160" height="100" viewBox="0 0 160 100"><circle cx="60" cy="50" r="35" fill="rgba(244,63,94,0.15)" stroke="var(--rose-600)" stroke-width="2"/><circle cx="100" cy="50" r="35" fill="rgba(79,70,229,0.15)" stroke="var(--indigo-600)" stroke-width="2"><text x="55" y="55" font-size="12">∩</text></svg>`
+        };
+
+        // LaTeX Proper Notation System Database (Accepts standard typing structures for cellphones as keys)
+        const database = {
+            geometry: {
+                easy: [
+                    { text: "In a right triangle, the legs measure $6$ and $8$. Find the hypotenuse $c$.", ans: "10", figure: Graphics.triangle68, sol: "Apply the Pythagorean Theorem: $c = \\sqrt{6^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10$." },
+                    { text: "What is the total sum of the interior angles (in degrees) of a regular hexagon?", ans: "720", figure: null, sol: "Using the polygon interior angle theorem: $S = (n-2) \\times 180^\\circ$. For $n = 6$, $S = (6-2) \\times 180^\\circ = 4 \\times 180^\\circ = 720^\\circ$." },
+                    { text: "An equilateral triangle has a side length of $6$ units. Find its perimeter.", ans: "18", figure: null, sol: "Perimeter of an equilateral triangle is given by $3s$. Therefore, $3 \\times 6 = 18$." },
+                    { text: "Find the area of a rectangle with a width of $5$ and a diagonal of $13$.", ans: "60", figure: null, sol: "The length is found using $\\sqrt{13^2 - 5^2} = \\sqrt{144} = 12$. The area is then $\\text{length} \\times \\text{width} = 12 \\times 5 = 60$." },
+                    { text: "What is the diameter of a circle whose total area is $49\\pi$?", ans: "14", figure: null, sol: "Area $A = \\pi r^2 = 49\\pi \\implies r = 7$. The diameter is $2r = 2(7) = 14$." }
+                ],
+                average: [
+                    { text: "A circle contains a chord of length $24$ units located at a perpendicular distance of exactly $5$ units from the center. Find the radius of the circle.", ans: "13", figure: Graphics.circleChord5, sol: "The perpendicular line from the center bisects the chord into two parts of length $12$. This forms a right triangle with legs $5$ and $12$. The radius is the hypotenuse: $r = \\sqrt{5^2 + 12^2} = 13$." },
+                    { text: "Find the distance between the parallel lines given by $3x - 4y = 7$ and $3x - 4y = 12$.", ans: "1", figure: null, sol: "The formula is $d = \\frac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}} = \\frac{|12 - 7|}{\\sqrt{3^2 + (-4)^2}} = \\frac{5}{5} = 1$." },
+                    { text: "The volume of a cube is $216\\text{ cm}^3$. Find its total surface area in square centimeters.", ans: "216", figure: null, sol: "The side length $s = \\sqrt[3]{216} = 6\\text{ cm}$. Total Surface Area $= 6s^2 = 6(6^2) = 216\\text{ cm}^2$." },
+                    { text: "An isosceles triangle has a base of $10$ and legs of $13$. Find its perpendicular height to the base.", ans: "12", figure: null, sol: "The perpendicular height bisects the base into two segment lengths of $5$. Using the Pythagorean theorem: $h = \\sqrt{13^2 - 5^2} = \\sqrt{144} = 12$." },
+                    { text: "Find the number of diagonals that can be drawn inside a regular octagon.", ans: "20", figure: null, sol: "The formula for diagonals is $\\frac{n(n-3)}{2}$. For $n = 8$: $\\frac{8(8-3)}{2} = \\frac{8 \\times 5}{2} = 20$." }
+                ],
+                hard: [
+                    { text: "In cyclic quadrilateral $ABCD$, the side lengths are $AB=3$, $BC=4$, $CD=5$, and $DA=6$. Find the square of its area using Brahmagupta's Formula.", ans: "360", figure: null, sol: "Semiperimeter $s = \\frac{3+4+5+6}{2} = 9$. Brahmagupta's Formula states $\\text{Area}^2 = (s-a)(s-b)(s-c)(s-d) = (9-3)(9-4)(9-5)(9-6) = 6 \\times 5 \\times 4 \\times 3 = 360$." },
+                    { text: "What is the radius of the incircle of a right-angled triangle with legs of length $5$ and $12$?", ans: "2", figure: null, sol: "Hypotenuse $c = \\sqrt{5^2 + 12^2} = 13$. The inradius formula for a right triangle is $r = \\frac{a + b - c}{2} = \\frac{5 + 12 - 13}{2} = 2$." },
+                    { text: "A regular polygon has an interior angle measurement of exactly $176^\\circ$. How many sides does it possess?", ans: "90", figure: null, sol: "The exterior angle is $180^\\circ - 176^\\circ = 4^\\circ$. The number of sides $n = \\frac{360^\\circ}{4^\\circ} = 90$." },
+                    { text: "In a triangle with sides $4$, $5$, and $6$, find the value of $8$ multiplied by the cosine of the largest angle.", ans: "1", figure: null, sol: "By the Law of Cosines on the longest side $6^2 = 4^2 + 5^2 - 2(4)(5)\\cos(\\theta) \\implies 36 = 16 + 25 - 40\\cos(\\theta) \\implies 40\\cos(\\theta) = 5 \\implies \\cos(\\theta) = \\frac{1}{8}$. Thus $8\\cos(\\theta) = 1$." },
+                    { text: "Find the perimeter of a regular hexagon that is inscribed within a circle of radius $5$.", ans: "30", figure: null, sol: "The side length of an inscribed regular hexagon equals the radius of the circle, so $s = 5$. Perimeter $= 6s = 6 \\times 5 = 30$." }
+                ]
+            },
+            stat_prob: {
+                easy: [
+                    { text: "A fair six-sided die is tossed. What is the fractional probability of rolling a prime digit?", ans: "1/2", figure: null, sol: "The prime digits are $\\{2, 3, 5\\}$ (3 outcomes). Total outcomes $= 6$. Probability $= \\frac{3}{6} = \\frac{1}{2}$." },
+                    { text: "How many unique linear arrangements can be constructed using all letters of the word 'MATH'?", ans: "24", figure: null, sol: "There are 4 unique letters, so the total permutations $= 4! = 4 \\times 3 \\times 2 \\times 1 = 24$." },
+                    { text: "If the probability of an event happening is $0.23$, find the probability of its complement.", ans: "0.77", figure: null, sol: "The complement rule is $P(A') = 1 - P(A) = 1 - 0.23 = 0.77$." },
+                    { text: "A bag contains $4$ red balls and $6$ white balls. Find the probability fraction of pulling a red ball.", ans: "2/5", figure: null, sol: "Probability $= \\frac{\\text{Red}}{\\text{Total}} = \\frac{4}{4+6} = \\frac{4}{10} = \\frac{2}{5}$." },
+                    { text: "Find the median of the data set: $5, 12, 3, 9, 15, 22, 18$.", ans: "12", figure: null, sol: "Arrange in ascending order: $3, 5, 9, 12, 15, 18, 22$. The middle value is $12$." }
+                ],
+                average: [
+                    { text: "An urn contains $5$ red spheres and $3$ blue spheres. Two spheres are drawn out simultaneously. Find the probability that both are red.", ans: "5/14", figure: Graphics.vennSimple, sol: "Total ways to choose 2 spheres: $\\binom{8}{2} = 28$. Ways to choose 2 red spheres: $\\binom{5}{2} = 10$. Probability $= \\frac{10}{28} = \\frac{5}{14}$." },
+                    { text: "Three fair coins are tossed at the same time. Find the probability fraction of getting exactly two heads.", ans: "3/8", figure: null, sol: "Total outcomes $= 2^3 = 8$. Favorable outcomes are $\\{\\text{HHT, HTH, THH}\\}$ (3 outcomes). Probability $= \\frac{3}{8}$." },
+                    { text: "Find the value of $\\binom{5}{2} \\times 3$.", ans: "30", figure: null, sol: "$\\binom{5}{2} = \\frac{5 \\times 4}{2} = 10$. Then $10 \\times 3 = 30$." },
+                    { text: "A standard card is pulled from a $52$-card deck. Find the probability fraction that it is a face card (Jack, Queen, King).", ans: "3/13", figure: null, sol: "There are $3 \\times 4 = 12$ face cards. Probability $= \\frac{12}{52} = \\frac{3}{13}$." },
+                    { text: "A fair die is tossed twice. What is the probability fraction that the sum of both rolls equals $7$?", ans: "1/6", figure: null, sol: "Pairs that sum to 7 are $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$ (6 outcomes). Total sample space $= 36$. Probability $= \\frac{6}{36} = \\frac{1}{6}$." }
+                ],
+                hard: [
+                    { text: "An integer is chosen uniformly from $1$ to $100$ inclusive. Find the probability fraction that it is divisible by either $4$ or $6$.", ans: "33/100", figure: null, sol: "Multiples of 4: $\\lfloor\\frac{100}{4}\\rfloor = 25$. Multiples of 6: $\\lfloor\\frac{100}{6}\\rfloor = 16$. Multiples of $\\text{LCM}(4,6)=12$: $\\lfloor\\frac{100}{12}\\rfloor = 8$. By Principle of Inclusion-Exclusion: $25 + 16 - 8 = 33$. Probability $= \\frac{33}{100}$." },
+                    { text: "A continuous random variable $x$ is uniformly distributed over the real interval $[0, 4]$. Find the probability that $x^2 > 9$.", ans: "1/4", figure: null, sol: "$x^2 > 9 \\implies x > 3$ for the positive domain. The favorable sub-interval is $[3, 4]$, which has length $1$. Total length $= 4$. Probability $= \\frac{1}{4}$." },
+                    { text: "A binomial system features $100$ independent trials with success probability $p = 0.2$. What is its numerical variance?", ans: "16", figure: null, sol: "$\\text{Variance} = np(1-p) = 100 \\times 0.2 \\times 0.8 = 16$." },
+                    { text: "Two real numbers $x$ and $y$ are selected randomly from the range $[0, 1]$. What is the probability that their sum is less than $1$?", ans: "1/2", figure: null, sol: "The sample space is a unit square with area $1$. The condition $x + y < 1$ describes a right-angled triangle with legs of length $1$. Area $= \\frac{1}{2} \\times 1 \\times 1 = \\frac{1}{2}$. Probability $= \\frac{1/2}{1} = \\frac{1}{2}$." },
+                    { text: "How many ways can $6$ people be arranged around a circular dinner table if rotational alignments are considered identical?", ans: "120", figure: null, sol: "Circular permutations formula is $(n-1)!$. For $n = 6$, $(6-1)! = 5! = 120$." }
+                ]
+            },
+            calculus: {
+                easy: [
+                    { text: "Evaluate the definite integral: $\\int_{1}^{3} 2x \\, dx$.", ans: "8", figure: Graphics.integralSimple, sol: "The antiderivative is $x^2$. Evaluating from 1 to 3: $[x^2]_{1}^{3} = 3^2 - 1^2 = 9 - 1 = 8$." },
+                    { text: "Evaluate the definite integral: $\\int_{0}^{2} 3x^2 \\, dx$.", ans: "8", figure: null, sol: "The antiderivative is $x^3$. Evaluating from 0 to 2: $[x^3]_{0}^{2} = 2^3 - 0^3 = 8$." },
+                    { text: "Evaluate the limit: $\\lim_{x \\to \\infty} \\frac{6x + 5}{2x - 1}$.", ans: "3", figure: null, sol: "Divide numerator and denominator by $x$: $\\lim_{x \\to \\infty} \\frac{6 + 5/x}{2 - 1/x} = \\frac{6 + 0}{2 - 0} = 3$." },
+                    { text: "Find the derivative of $f(x) = 5x^3 - 2x$ evaluated at $x = 1$.", ans: "13", figure: null, sol: "Using the power rule: $f'(x) = 15x^2 - 2$. At $x = 1$, $f'(1) = 15(1)^2 - 2 = 13$." },
+                    { text: "Evaluate the definite integral: $\\int_{2}^{6} 5 \\, dx$.", ans: "20", figure: null, sol: "$[5x]_{2}^{6} = 5(6) - 5(2) = 30 - 10 = 20$." }
+                ],
+                average: [
+                    { text: "Find the total area bounded by $y = x^2$, the $x$-axis, and the vertical lines $x = 0$ to $x = 3$.", ans: "9", figure: Graphics.integralSimple, sol: "The area is given by $\\int_{0}^{3} x^2 \\, dx = \\left[\\frac{x^3}{3}\\right]_{0}^{3} = \\frac{27}{3} - 0 = 9$." },
+                    { text: "Evaluate the definite integral: $\\int_{0}^{\\pi/2} \\cos(x) \\, dx$.", ans: "1", figure: null, sol: "The antiderivative is $\\sin(x)$. Evaluating: $[\\sin(x)]_{0}^{\\pi/2} = \\sin(\\pi/2) - \\sin(0) = 1 - 0 = 1$." },
+                    { text: "Find the derivative of $y = \\ln(x)$ at $x = 5$. (Express as a fraction)", ans: "1/5", figure: null, sol: "The derivative is $\\frac{dy}{dx} = \\frac{1}{x}$. At $x = 5$, the value is $\\frac{1}{5}$." },
+                    { text: "Find the average value of the function $f(x) = 3x^2$ on the interval $[0, 2]$.", ans: "4", figure: null, sol: "$\"Average\" = \\frac{1}{b-a}\\int_{a}^{b} f(x)\\,dx = \\frac{1}{2-0}\\int_{0}^{2} 3x^2\\,dx = \\frac{1}{2}\\left[x^3\\right]_{0}^{2} = \\frac{1}{2}(8) = 4$." },
+                    { text: "Evaluate the limit: $\\lim_{x \\to 0} \\frac{\\sin(4x)}{x}$.", ans: "4", figure: null, sol: "Using the standard trigonometric limit $\\lim_{u \\to 0}\\frac{\\sin(u)}{u} = 1$: $\\lim_{x \\to 0} \\frac{4\\sin(4x)}{4x} = 4(1) = 4$." }
+                ],
+                hard: [
+                    { text: "Evaluate the definite integral: $\\int_{0}^{1} x\\sqrt{1 - x^2} \\, dx$. (Express as a fraction)", ans: "1/3", figure: null, sol: "Let $u = 1 - x^2 \\implies du = -2x\\,dx$. The bounds change from $[0,1]$ to $[1,0]$. $\\int_{1}^{0} \\sqrt{u} \\left(-\\frac{1}{2}\\right)du = \\frac{1}{2}\\int_{0}^{1} u^{1/2}\\,du = \\frac{1}{2}\\left[\\frac{2}{3}u^{3/2}\\right]_{0}^{1} = \\frac{1}{3}$." },
+                    { text: "Find the derivative of $\\int_{0}^{x^2} \\sin(t) \\, dt$ with respect to $x$, evaluated at $x = \\sqrt{\\pi}$.", ans: "0", figure: null, sol: "By Leibniz Rule: $\\frac{d}{dx}\\left(\\int_{0}^{x^2} \\sin(t)\\,dt\\right) = \\sin(x^2) \\cdot \\frac{d}{dx}(x^2) = 2x\\sin(x^2)$. For $x = \\sqrt{\\pi}$, $2\\sqrt{\\pi}\\sin(\\pi) = 0$." },
+                    { text: "Evaluate the improper integral: $\\int_{1}^{\\infty} \\frac{1}{x^2} \\, dx$.", ans: "1", figure: null, sol: "$\\lim_{b \\to \\infty} \\left[-\\frac{1}{x}\\right]_{1}^{b} = \\lim_{b \\to \\infty} \\left(-\\frac{1}{b} - (-1)\\right) = 0 + 1 = 1$." },
+                    { text: "Find the coordinates of the local minimum of $y = x^2 - 4x + 7$. Provide only the $y$-value.", ans: "3", figure: null, sol: "$y' = 2x - 4 = 0 \\implies x = 2$. Substituting $x=2$ back into the curve equation gives $y = (2)^2 - 4(2) + 7 = 4 - 8 + 7 = 3$." },
+                    { text: "Evaluate the definite integral: $\\int_{0}^{1} e^x \\, dx$. (Use standard phone syntax like e-1)", ans: "e-1", figure: null, sol: "The antiderivative is $e^x$. Evaluating from 0 to 1 gives $[e^x]_{0}^{1} = e^1 - e^0 = e - 1$." }
+                ]
+            },
+            algebra: {
+                easy: [
+                    { text: "Solve for $x$: $\\log_{2}(x) = 5$.", ans: "32", figure: null, sol: "Convert to exponential form: $x = 2^5 = 32$." },
+                    { text: "Find the sum of the roots of the quadratic function $2x^2 - 12x + 5 = 0$.", ans: "6", figure: null, sol: "By Vieta's formulas, the sum of roots is $-\\frac{b}{a} = -\\frac{-12}{2} = 6$." },
+                    { text: "If $f(x) = 3x - 5$, find the value of $f^{-1}(7)$.", ans: "4", figure: null, sol: "Set $f(x) = 7 \\implies 3x - 5 = 7 \\implies 3x = 12 \\implies x = 4$." },
+                    { text: "Find the value of $x$ that satisfies $3^{2x - 1} = 27$.", ans: "2", figure: null, sol: "$3^{2x - 1} = 3^3 \\implies 2x - 1 = 3 \\implies 2x = 4 \\implies x = 2$." },
+                    { text: "Find the discriminant of the quadratic equation $x^2 - 5x + 6 = 0$.", ans: "1", figure: null, sol: "$\\Delta = b^2 - 4ac = (-5)^2 - 4(1)(6) = 25 - 24 = 1$." }
+                ],
+                average: [
+                    { text: "If $(x + y) = 4$ and $(xy) = 3$, calculate the value of $x^3 + y^3$.", ans: "28", figure: null, sol: "Use the identity $x^3 + y^3 = (x+y)[(x+y)^2 - 3xy]$. Substituting the numbers gives $4 \\times [4^2 - 3(3)] = 4 \\times [16 - 9] = 4 \\times 7 = 28$." },
+                    { text: "Determine the value of $k$ such that the system of equations $[2x + 3y = 7]$ and $[4x + ky = 12]$ has no solution.", ans: "6", figure: null, sol: "For no solutions, lines must be parallel: $\\frac{2}{4} = \\frac{3}{k} \\implies 2k = 12 \\implies k = 6$." },
+                    { text: "Find the sum of the infinite geometric series: $10 + 5 + 2.5 + \\dots$", ans: "20", figure: null, sol: "Here $a = 10$ and $r = 0.5$. $S_\\infty = \\frac{a}{1--r} = \\frac{10}{1 - 0.5} = \\frac{10}{0.5} = 20$." },
+                    { text: "Find the value of $x^2 + \\frac{1}{x^2}$ given that $x + \\frac{1}{x} = 5$.", ans: "23", figure: null, sol: "Square both sides: $\\left(x + \\frac{1}{x}\\right)^2 = 5^2 \\implies x^2 + 2 + \\frac{1}{x^2} = 25 \\implies x^2 + \\frac{1}{x^2} = 23$." },
+                    { text: "Find the product of the roots of the cubic equation $x^3 - 4x^2 + 5x - 20 = 0$.", ans: "20", figure: null, sol: "By Vieta's formulas for a cubic equation, the product of roots is $-\\frac{d}{a} = -\\frac{-20}{1} = 20$." }
+                ],
+                hard: [
+                    { text: "Find the real root of the polynomial equation: $x^4 - 4x^3 + 6x^2 - 4x + 1 = 0$.", ans: "1", figure: null, sol: "Recognize that the expansion is exactly the binomial structure of $(x - 1)^4 = 0$, leading to a single real root of $x = 1$." },
+                    { text: "If roots $a, b, c$ of the cubic $x^3 - 6x^2 + 11x - 6 = 0$ are given, find $a^2 + b^2 + c^2$.", ans: "14", figure: null, sol: "Using identities: $a^2+b^2+c^2 = (a+b+c)^2 - 2(ab+bc+ca) = (6)^2 - 2(11) = 36 - 22 = 14$." },
+                    { text: "What is the absolute minimum value of the expression $2x^2 + 4x + 7$ for all real $x$?", ans: "5", figure: null, sol: "Complete the square: $2(x^2 + 2x) + 7 = 2(x+1)^2 + 5$. The minimum value is $5$ when $x = -1$." },
+                    { text: "Solve for real $x$: $\\sqrt{x + 5} + \\sqrt{x} = 5$.", ans: "4", figure: null, sol: "$\\sqrt{x+5} = 5 - \\sqrt{x} \\implies x+5 = 25 - 10\\sqrt{x} + x \\implies 10\\sqrt{x} = 20 \\implies \\sqrt{x} = 2 \\implies x = 4$." },
+                    { text: "Find the number of real solutions to the compound absolute value equation: $||x - 1| - 2| = 1$.", ans: "4", figure: null, sol: "$|x-1| - 2 = 1 \\implies |x-1| = 3$ (yields 2 roots) or $|x-1| - 2 = -1 \\implies |x-1| = 1$ (yields 2 roots). Total number of real roots is $4$." }
+                ]
+            },
+            olympiad: {
+                easy: [
+                    { text: "[TIMO] Find the number of positive integers less than $100$ that are completely coprime to $100$.", ans: "40", figure: null, sol: "Apply Euler's Totient function: $\\phi(100) = 100 \\times (1 - \\frac{1}{2}) \\times (1 - \\frac{1}{5}) = 100 \\times \\frac{1}{2} \\times \\frac{4}{5} = 40$." },
+                    { text: "[PhiMO] Let a polynomial $f(x)$ satisfy $f(x) + f(2x) = 3x + 2$. Find the constant term $f(0)$.", ans: "1", sol: "Set $x = 0 \\implies f(0) + f(0) = 3(0) + 2 \\implies 2f(0) = 2 \\implies f(0) = 1$." },
+                    { text: "[PMO] Find the remainder when $2^{2026}$ is divided by $3$.", ans: "1", figure: null, sol: "Note that $2 \\equiv -1 \\pmod 3$. Therefore, $2^{2026} \\equiv (-1)^{2026} \\equiv 1 \\pmod 3$ because 2026 is an even exponent." },
+                    { text: "[TIMO] Find the units digit of the large exponential number $3^{2026}$.", ans: "9", figure: null, sol: "Units digits of $3^n$ cycle every 4 steps: $\\{3, 9, 7, 1\\}$. Since $2026 \\pmod 4 = 2$, the units digit is the 2nd value in the pattern, which is $9$." },
+                    { text: "[PhiMO] What is the highest power of $2$ that divides $20!$ (20 factorial)?", ans: "18", figure: null, sol: "Apply Legendre's Formula: $\\lfloor\\frac{20}{2}\\rfloor + \\lfloor\\frac{20}{4}\\rfloor + \\lfloor\\frac{20}{8}\\rfloor + \\lfloor\\frac{20}{16}\\rfloor = 10 + 5 + 2 + 1 = 18$." }
+                ],
+                average: [
+                    { text: "[TIMO] How many positive integer coordinate pairs $(x, y)$ satisfy the equation: $xy + 2x + 2y = 11$?", ans: "2", figure: null, sol: "Apply Simon's Favorite Factoring Trick: $x(y+2) + 2(y+2) = 11 + 4 \\implies (x+2)(y+2) = 15$. Positive integer configurations mean factor pairs of 15 are $(3,5)$ and $(5,3)$, giving exactly $2$ valid solutions." },
+                    { text: "[PhiMO] Determine the units digit of the tower exponent $7^{(7^7)}$.", ans: "3", figure: null, sol: "Units of 7 cycle mod 4. $7^7 \\equiv (-1)^7 \\equiv -1 \\equiv 3 \\pmod 4$. Looking at the primary base cycle, $7^3$ ends in $3$." },
+                    { text: "[PMO] Find the total number of non-negative integer solutions to the equation: $a + b + c = 12$.", ans: "91", figure: null, sol: "Apply the Stars and Bars formula: $\\binom{n + k - 1}{k - 1} = \\binom{12 + 3 - 1}{3 - 1} = \\binom{14}{2} = \\frac{14 \\times 13}{2} = 91$." },
+                    { text: "[PMO] If $\\log_{12}(3) = a$, find $\\log_{12}(4)$ in terms of $a$.", ans: "1-a", figure: null, sol: "$\\log_{12}(4) = \\log_{12}\\left(\\frac{12}{3}\\right) = \\log_{12}(12) - \\log_{12}(3) = 1 - a$." },
+                    { text: "[APMO] Find the value of $x+y$ if $x$ and $y$ are positive integers satisfying $x^2 - y^2 = 17$.", ans: "17", figure: null, sol: "Factorize: $(x-y)(x+y) = 17$. Because 17 is a prime number, its only integer factors are $1$ and $17$. Since $x+y > x-y$, $x+y = 17$." }
+                ],
+                hard: [
+                    { text: "[APMO] Let $P(x)$ be a polynomial with integer coefficients satisfying $P(1)=4$ and $P(2)=7$. Find the remainder when $P(5)$ is divided by $3$.", ans: "1", figure: null, sol: "By the polynomial property, $(a - b)$ divides $P(a) - P(b)$. Hence $(5 - 2) = 3$ divides $P(5) - P(2)$, meaning $P(5) \\equiv P(2) \\pmod 3$. Since $P(2) = 7$ and $7 \\equiv 1 \\pmod 3$, the remainder is $1$." },
+                    { text: "[APMO] Find the minimum value of the expression $\\frac{x^2 + 2}{\\sqrt{x^2 + 1}}$ for all real values of $x$.", ans: "2", figure: null, sol: "Let $u = \\sqrt{x^2 + 1} \\ge 1$. The expression becomes $\\frac{u^2 + 1}{u} = u + \\frac{1}{u}$. For $u \\ge 1$, this function is strictly increasing, so its minimum occurs at the boundary $u = 1$, giving $1 + \\frac{1}{1} = 2$." },
+                    { text: "[APMO] Find the integer value of $\\lfloor\\lg 1\\rfloor + \\lfloor\\lg 2\\rfloor + \\dots + \\lfloor\\lg 100\\rfloor$ where $\\lg$ is the base-10 logarithm.", ans: "92", figure: null, sol: "Values from 1 to 9 evaluate to 0 ($9$ numbers). Values from 10 to 99 evaluate to 1 ($90$ numbers). The value 100 evaluates to 2 ($1$ number). Total $= 9(0) + 90(1) + 1(2) = 92$." },
+                    { text: "[PMO] A sequence is defined by $x_1 = 2$ and $x_{n+1} = x_n^2 - x_n + 1$. Find the floor value of the infinite sum $\\sum_{i=1}^{100} \\frac{1}{x_i}$.", ans: "0", figure: null, sol: "The sum telescopes using the identity $\\frac{1}{x_n} = \\frac{1}{x_n - 1} - \\frac{1}{x_{n+1} - 1}$. The summation reduces to $1 - \\frac{1}{x_{101} - 1}$, meaning its value is strictly between 0 and 1. The floor value is $0$." },
+                    { text: "[PhiMO] Find the total number of subsets of a $10$-element set that contain more than $1$ element.", ans: "1013", figure: null, sol: "Total subsets $= 2^{10} = 1024$. The empty set count is $1$. The single-element subset count is $10$. Subsets with $>1$ element $= 1024 - 1 - 10 = 1013$." }
+                ]
+            }
+        };
+
+        function setGlobalDifficulty(lvl) {
+            selectedDifficulty = lvl;
+            document.querySelectorAll('.id-lvl-btn').forEach(b => {
+                b.className = b.id === `btn-${lvl}` ? "btn btn-primary id-lvl-btn" : "btn btn-secondary id-lvl-btn";
+            });
+        }
+
+        function launchTraining(domainKey) {
+            activeDomain = domainKey;
+            currentIndex = 0;
+            scoreCounter = 0;
+            userReportLog = [];
+
+            document.getElementById('dashboard-screen').style.display = 'none';
+            document.getElementById('report-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+
+            document.getElementById('active-title').innerText = `${domainKey.replace('_',' ')} Challenge`;
+            renderQuestionState();
+        }
+
+        function renderQuestionState() {
+            const set = database[activeDomain][selectedDifficulty];
+            const item = set[currentIndex];
+
+            document.getElementById('question-index-label').innerText = `Question ${currentIndex + 1} of 5`;
+            document.getElementById('question-text-box').innerHTML = item.text;
+
+            const badge = document.getElementById('difficulty-badge');
+            badge.innerText = selectedDifficulty;
+            badge.className = `difficulty-indicator diff-${selectedDifficulty}`;
+
+            const figFrame = document.getElementById('visual-figure-frame');
+            if (item.figure) {
+                figFrame.innerHTML = item.figure;
+                figFrame.style.display = 'flex';
+            } else {
+                figFrame.style.display = 'none';
+            }
+
+            document.getElementById('user-input-field').value = "";
+            document.getElementById('user-input-field').disabled = false;
+            document.getElementById('live-solution-panel').style.display = 'none';
+            document.getElementById('action-quiz-btn').innerText = "Submit Answer";
+
+            const pct = (currentIndex / 5) * 100;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+
+            // Inform MathJax to process the newly injected elements
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function processStep() {
+            const btn = document.getElementById('action-quiz-btn');
+            const set = database[activeDomain][selectedDifficulty];
+            const item = set[currentIndex];
+            const inputVal = document.getElementById('user-input-field').value.trim();
+
+            if (btn.innerText === "Submit Answer") {
+                if (!inputVal) {
+                    alert("Please enter a calculated value to proceed.");
+                    return;
+                }
+
+                // Clean mobile whitespace/case metrics for friendly validation
+                const check = (inputVal.toLowerCase().replace(/\s+/g, '') === item.ans.toLowerCase().replace(/\s+/g, ''));
+                if (check) scoreCounter++;
+
+                userReportLog.push({
+                    text: item.text,
+                    user: inputVal,
+                    correct: item.ans,
+                    sol: item.sol,
+                    status: check,
+                    fig: item.figure
+                });
+
+                document.getElementById('user-input-field').disabled = true;
+                const panel = document.getElementById('live-solution-panel');
+                panel.style.display = 'block';
+                panel.className = check ? "solution-panel sol-correct" : "solution-panel sol-incorrect";
+                
+                document.getElementById('live-sol-title').innerHTML = check ? "✨ Correct Answer" : `❌ Incorrect (Expected: \\(${item.ans}\\))`;
+                document.getElementById('live-sol-body').innerHTML = item.sol;
+
+                btn.innerText = (currentIndex === 4) ? "Finish & View Analytics Dashboard" : "Next Question";
+                
+                if (window.MathJax) {
+                    MathJax.typesetPromise();
+                }
+            } else {
+                currentIndex++;
+                if (currentIndex < 5) {
+                    renderQuestionState();
+                } else {
+                    displayFinalAnalytics();
+                }
+            }
+        }
+
+        function displayFinalAnalytics() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('report-screen').style.display = 'block';
+            document.getElementById('report-score-num').innerText = scoreCounter;
+
+            const listContainer = document.getElementById('pdf-questions-list');
+            listContainer.innerHTML = "";
+
+            userReportLog.forEach((item, index) => {
+                const itemBox = document.createElement('div');
+                itemBox.className = "pdf-q-item";
+                itemBox.innerHTML = `
+                    <div style="font-weight:700; color:${item.status ? 'var(--emerald-600)':'var(--rose-600)'}">
+                        Problem ${index + 1} — ${item.status ? 'CORRECT':'INCORRECT'}
+                    </div>
+                    <p style="font-weight:600; margin:0.5rem 0;">${item.text}</p>
+                    ${item.fig ? `<div style='margin:0.5rem 0; background:#fafafa; padding:0.5rem; display:inline-block;'>${item.fig}</div>` : ''}
+                    <div style="font-size:0.9rem; margin-bottom:0.5rem;"><strong>Your Answer:</strong> <code>${item.user}</code> | <strong>Expected System Key:</strong> <code>${item.correct}</code></div>
+                    <div style="background:#f1f5f9; padding:0.75rem; border-left:3px solid var(--indigo-600); font-size:0.875rem;">
+                        <strong>Solution Proof:</strong> ${item.sol}
+                    </div>
+                `;
+                listContainer.appendChild(itemBox);
+            });
+
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function generateOfficialPDF() {
+            const element = document.getElementById('pdf-report-content');
+            const headerElement = document.createElement('div');
+            headerElement.style.borderBottom = "4px solid #0f172a";
+            headerElement.style.paddingBottom = "10px";
+            headerElement.style.marginBottom = "20px";
+            headerElement.innerHTML = `
+                <h1 style="margin:0; font-size:20pt; color:#0f172a;">Olympiad Diagnostic Performance Dossier</h1>
+                <p style="margin:5px 0; font-size:11pt; color:#475569;">
+                    <strong>Tested Category Domain:</strong> ${activeDomain.toUpperCase()} | 
+                    <strong>Evaluation Score:</strong> ${scoreCounter} / 5 Points (${selectedDifficulty.toUpperCase()} ROUND)
+                </p>
+            `;
+            element.insertBefore(headerElement, element.firstChild);
+
+            const opt = {
+                margin:       15,
+                filename:     `SHS_Math_Report_${activeDomain}.pdf`,
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.removeChild(headerElement);
+            });
+        }
+
+        function abortToDashboard() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('report-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
